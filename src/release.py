@@ -82,7 +82,7 @@ def build(raw: Path, proc: Path, out: Path, doi: str | None = None) -> dict:
             "duration_s", "sample_rate_hz", "in_benchmark", "exclusion_reason", "group", "split"]
     lab = lab[cols].sort_values("file_name").reset_index(drop=True)
     lab["duration_s"] = lab["duration_s"].round(3)
-    lab.to_csv(out / "labels.csv", index=False)
+    lab.to_csv(out / "labels.csv", index=False, lineterminator="\n")
 
     tax = (lab.dropna(subset=["itg_campaign_identifier"])
               .groupby("itg_campaign_identifier")
@@ -95,20 +95,20 @@ def build(raw: Path, proc: Path, out: Path, doi: str | None = None) -> dict:
     tax["ambiguous"] = [x[2] for x in m]
     tax["matched_rule"] = tax["itg_campaign_identifier"].map(_rule_of)
     tax.sort_values(["label", "scheme", "itg_campaign_identifier"]).to_csv(
-        out / "campaign_taxonomy.csv", index=False)
+        out / "campaign_taxonomy.csv", index=False, lineterminator="\n")
 
     pd.DataFrame(RULES, columns=["pattern", "scheme", "label", "ambiguous"]).rename_axis(
-        "priority").reset_index().to_csv(out / "labeling_rules.csv", index=False)
+        "priority").reset_index().to_csv(out / "labeling_rules.csv", index=False, lineterminator="\n")
 
     chart = parse_all(raw / "pdf_files")
     chart = chart.rename(columns={"campaign": "itg_campaign_identifier", "pdf": "letter_pdf"})
-    chart.to_csv(out / "ftc_attachment_a_rows.csv", index=False)
+    chart.to_csv(out / "ftc_attachment_a_rows.csv", index=False, lineterminator="\n")
 
     stats = _stats(lab, tax, chart)
-    (out / "README.md").write_text(_card(stats, doi), encoding="utf-8")
-    (out / "CITATION.cff").write_text(_cff(doi), encoding="utf-8")
-    (out / "LICENSE").write_text(_license(), encoding="utf-8")
-    (out / ".zenodo.json").write_text(json.dumps(_zenodo(stats), indent=2), encoding="utf-8")
+    (out / "README.md").write_text(_card(stats, doi), encoding="utf-8", newline="\n")
+    (out / "CITATION.cff").write_text(_cff(doi), encoding="utf-8", newline="\n")
+    (out / "LICENSE").write_text(_license(), encoding="utf-8", newline="\n")
+    (out / ".zenodo.json").write_text(json.dumps(_zenodo(stats), indent=2), encoding="utf-8", newline="\n")
     with open(out / "SHA256SUMS", "w", encoding="utf-8", newline="\n") as f:
         for p in sorted(out.iterdir()):
             if p.is_file() and p.name != "SHA256SUMS":
