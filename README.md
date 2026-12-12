@@ -1,4 +1,6 @@
-# Multimodal Impersonation-Scam Risk Classification of Robocalls
+# robocall-impersonation-risk
+
+**Multimodal impersonation-scam risk classification of robocalls**
 
 Audio + transcript model for the **Robocall Audio Dataset** (NCSU, FTC Project Point of No Entry),
 with leakage-safe grouped evaluation, baselines, ablations, uncertainty estimates and explainability.
