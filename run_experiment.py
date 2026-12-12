@@ -699,6 +699,20 @@ def stage_llm(df, data, models, k_per_class=4):
     rep = tab[tab.split != "main"].groupby(["model", "mode"])[["macro_f1", "macro_f1@0.5", "roc_auc", "pr_auc",
                                                                "recall_sensitivity", "specificity"]].agg(["mean", "std"])
     rep.round(3).to_csv(MET / "llm_repeated_splits.csv")
+    fig_rows = []
+    rob = pd.read_csv(MET / "robustness.csv")
+    rob = rob[rob.analysis == "repeated_grouped_split"]
+    ref = pd.read_csv(MET / "test_results_main.csv").set_index("model")
+    for name, main_name in (("TF-IDF + LogReg", "TF-IDF + LogReg"), ("Audio-only", "Audio-only (WavLM + head)"),
+                            ("Text-only", "Text-only (RoBERTa + head)"), ("Proposed multimodal", "Proposed multimodal")):
+        fig_rows.append({"name": name, "kind": "fine-tuned", "split": "main",
+                         **{k: float(ref.loc[main_name, k]) for k in ("roc_auc", "macro_f1")}})
+        fig_rows += [{"name": name, "kind": "fine-tuned", "split": f"repeat{int(r.split_seed)}",
+                      "roc_auc": r.roc_auc, "macro_f1": r.macro_f1} for r in rob[rob.model == name].itertuples()]
+    for r in tab.itertuples():
+        fig_rows.append({"name": f"{r.model.rsplit('-', 3)[0]} {r.mode}", "kind": "LLM", "split": r.split,
+                         "roc_auc": r.roc_auc, "macro_f1": r.macro_f1})
+    F.fig_llm_comparison(fig_rows, FIG)
     print(tab[tab.split == "main"][["model", "mode", "macro_f1", "macro_f1@0.5", "roc_auc", "pr_auc",
                                      "recall_sensitivity", "specificity", "unparsed"]].round(3))
     print(rep.round(3))

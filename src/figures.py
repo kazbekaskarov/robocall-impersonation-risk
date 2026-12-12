@@ -316,3 +316,37 @@ def fig_acoustic_corr(corr_rows, out: Path):
     ax.legend(fontsize=6, loc="lower right")
     ax.grid(axis="y", visible=False)
     save(fig, out, "fig11_acoustic_correlations")
+
+
+def fig_llm_comparison(rows, out: Path, keys=("roc_auc", "macro_f1")):
+    """rows: dicts {name, kind ('fine-tuned'|'LLM'), split, <keys>}; split 'main' or 'repeatN'."""
+    names = list(dict.fromkeys(r["name"] for r in rows))
+    labels = {"roc_auc": "ROC-AUC", "macro_f1": "Macro-F1 (val threshold)"}
+    y = np.arange(len(names))[::-1]
+    fig, axes = plt.subplots(1, len(keys), figsize=(COL2, 0.3 * len(names) + 0.8), sharey=True)
+    for ax, k in zip(axes, keys):
+        for i, n in enumerate(names):
+            rr = [r for r in rows if r["name"] == n]
+            llm = rr[0]["kind"] == "LLM"
+            c = SLOTS[1] if llm else SLOTS[0]
+            rep = np.array([r[k] for r in rr if r["split"] != "main"])
+            ax.scatter(rep, np.full(len(rep), y[i]) + 0.12, s=7, color=c, alpha=0.55, lw=0, zorder=2)
+            m, sd = rep.mean(), rep.std(ddof=1)
+            ax.plot([m - sd, m + sd], [y[i] + 0.12] * 2, color=c, lw=1.4, solid_capstyle="round", zorder=3)
+            ax.plot(m, y[i] + 0.12, marker="s" if llm else "o", ms=5, color=c, markeredgecolor="white",
+                    markeredgewidth=0.8, zorder=4)
+            main = [r[k] for r in rr if r["split"] == "main"]
+            if main:
+                ax.plot(main[0], y[i] - 0.2, marker="D", ms=4, mfc="white", mec=c, mew=1.0, zorder=4)
+            ax.text(1.005, y[i] + 0.12, f"{m:.2f}", va="center", fontsize=6, color=INK,
+                    transform=ax.get_yaxis_transform())
+        ax.set_title(labels.get(k, k))
+        ax.set_xlim(0.3, 1.0)
+        ax.grid(axis="y", visible=False)
+        sep = sum(1 for n in names if next(r for r in rows if r["name"] == n)["kind"] != "LLM")
+        ax.axhline(y[sep - 1] - 0.5, color=INK2, lw=0.5, ls=":")
+    axes[0].set_yticks(y, names)
+    fig.text(0.99, -0.02, "Filled: mean ± SD over 5 repeated grouped splits (dots: individual splits); "
+             "open diamond: main split. Blue: fine-tuned heads; orange: LLM.", ha="right", fontsize=6, color=INK2)
+    fig.tight_layout(w_pad=1.6)
+    save(fig, out, "fig12_llm_vs_finetuned")
