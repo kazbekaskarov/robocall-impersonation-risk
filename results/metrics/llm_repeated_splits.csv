@@ -1,0 +1,7 @@
+,,macro_f1,macro_f1,macro_f1@0.5,macro_f1@0.5,roc_auc,roc_auc,pr_auc,pr_auc,recall_sensitivity,recall_sensitivity,specificity,specificity
+,,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+model,mode,,,,,,,,,,,,
+gpt-4.1-2025-04-14,RAG 8-shot,0.757,0.077,0.776,0.077,0.847,0.057,0.854,0.037,0.773,0.185,0.752,0.17
+gpt-4.1-2025-04-14,zero-shot,0.72,0.077,0.775,0.093,0.829,0.085,0.851,0.049,0.717,0.198,0.74,0.223
+gpt-4.1-mini-2025-04-14,RAG 8-shot,0.735,0.072,0.721,0.069,0.835,0.069,0.872,0.033,0.775,0.196,0.709,0.197
+gpt-4.1-mini-2025-04-14,zero-shot,0.691,0.075,0.705,0.045,0.814,0.078,0.87,0.046,0.682,0.077,0.712,0.187
