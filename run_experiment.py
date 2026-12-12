@@ -617,10 +617,101 @@ def stage_posthoc():
 
 
 # ===========================================================================
+# 9. LLM baselines (zero-shot and RAG few-shot), same splits and protocol
+# ===========================================================================
+def _user_env(name):
+    v = __import__("os").environ.get(name)
+    if not v and platform.system() == "Windows":  # value set with `setx` in another terminal
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+                v = winreg.QueryValueEx(k, name)[0]
+        except OSError:
+            v = None
+    return v
+
+
+def stage_llm(df, data, models, k_per_class=4):
+    from src.llm_baseline import LLMClassifier, retrieve_examples
+
+    y = df.label.to_numpy()
+    texts = df.transcript_clean.tolist()
+    emb = np.stack([t.mean(0) for t in data["text"]])
+    splits = {"main": df.split.to_numpy()}
+    for s in [1, 2, 3, 4, 5]:
+        splits[f"repeat{s}"] = grouped_split(df.group.to_numpy(), y, seed=s, n_trials=5000)
+    main_pred = {n: pd.read_csv(PRED / f"test_predictions_{n}.csv")
+                 for n in ("proposed_multimodal", "text_only_roberta_head")}
+    llm_dir = RES / "llm"
+    rows, full = [], {}
+    for model in models:
+        clf = LLMClassifier(model, llm_dir / f"cache_{model}.jsonl", api_key=_user_env("OPENAI_API_KEY"))
+        t0 = time.time()
+        zs = clf.classify([(str(i), texts[i], None) for i in range(len(df))])
+        p_zero = np.array([zs[str(i)]["prob"] for i in range(len(df))], dtype=float)
+        for sname, sp in splits.items():
+            tr, va, te = (np.where(sp == k)[0] for k in ("train", "val", "test"))
+            ex = retrieve_examples(emb, texts, y, tr, np.r_[va, te], k_per_class=k_per_class)
+            rr = clf.classify([(str(i), texts[i], ex[int(i)]) for i in np.r_[va, te]])
+            p_rag = np.full(len(df), np.nan)
+            for i in np.r_[va, te]:
+                p_rag[i] = rr[str(i)]["prob"]
+            for mode, p in (("zero-shot", p_zero), (f"RAG {2 * k_per_class}-shot", p_rag)):
+                n_nan = int(np.isnan(p[np.r_[va, te]]).sum())
+                pp = np.where(np.isnan(p), 0.5, p)
+                thr = best_threshold(y[va], pp[va])
+                m_val = metrics_at(y[te], pp[te], thr)
+                m_nat = metrics_at(y[te], pp[te], 0.5)
+                row = {"model": model, "mode": mode, "split": sname, "n_test": len(te), "unparsed": n_nan,
+                       "val_roc_auc": roc_auc_score(y[va], pp[va]), "val_threshold": thr,
+                       **{f"{k}": v for k, v in m_val.items()},
+                       **{f"{k}@0.5": v for k, v in m_nat.items() if k not in ("roc_auc", "pr_auc", "pr_auc_class0")}}
+                rows.append(row)
+                tag = f"{model}_{mode.split()[0].lower().replace('-', '')}_{sname}"
+                out = df.iloc[te][["file_name", "campaign", "scheme", "label", "ambiguous"]].copy()
+                out["prob_scam"], out["threshold_val"] = pp[te], thr
+                out.to_csv(llm_dir / f"pred_{tag}.csv", index=False)
+                if sname == "main":
+                    ci = bootstrap_ci(y[te], pp[te], thr, n_boot=2000, seed=0)
+                    ci_nat = bootstrap_ci(y[te], pp[te], 0.5, n_boot=2000, seed=0)
+                    comps = {}
+                    for ref, rp in main_pred.items():
+                        assert (rp.file_name.to_numpy() == df.iloc[te].file_name.to_numpy()).all()
+                        comps[ref] = {k: paired_bootstrap_delta(y[te], rp.prob_scam.to_numpy(), float(rp.threshold.iloc[0]),
+                                                                pp[te], thr, key=k) for k in ("macro_f1", "roc_auc")}
+                    sch = out.assign(pred=(pp[te] >= thr).astype(int)).groupby(["scheme", "label"]).apply(
+                        lambda g: pd.Series({"n": len(g), "accuracy": float((g.pred == g.label).mean())}),
+                        include_groups=False).reset_index()
+                    full[f"{model} | {mode}"] = {"test": m_val, "test_ci95": ci, "test_at_0.5": m_nat,
+                                                 "test_at_0.5_ci95": ci_nat, "val_threshold": thr,
+                                                 "paired_bootstrap_reference_minus_llm": comps,
+                                                 "accuracy_by_scheme": sch.to_dict("records")}
+            print(model, sname, "done", flush=True)
+        recs = list(clf.cache.values())
+        full[f"{model} | usage"] = {"requests_cached": len(recs),
+                                    "prompt_tokens": int(sum(r.get("prompt_tokens") or 0 for r in recs)),
+                                    "completion_tokens": int(sum(r.get("completion_tokens") or 0 for r in recs)),
+                                    "median_latency_s": float(np.median([r["latency_s"] for r in recs])),
+                                    "model_returned": sorted({str(r.get("model_returned")) for r in recs}),
+                                    "wall_time_s": time.time() - t0}
+    tab = pd.DataFrame(rows)
+    tab.to_csv(MET / "llm_results.csv", index=False)
+    jdump({"k_per_class": k_per_class, "results": full}, MET / "llm_results.json")
+    rep = tab[tab.split != "main"].groupby(["model", "mode"])[["macro_f1", "macro_f1@0.5", "roc_auc", "pr_auc",
+                                                               "recall_sensitivity", "specificity"]].agg(["mean", "std"])
+    rep.round(3).to_csv(MET / "llm_repeated_splits.csv")
+    print(tab[tab.split == "main"][["model", "mode", "macro_f1", "macro_f1@0.5", "roc_auc", "pr_auc",
+                                     "recall_sensitivity", "specificity", "unparsed"]].round(3))
+    print(rep.round(3))
+    return tab
+
+
+# ===========================================================================
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stages", nargs="+", default=["data", "features", "search", "final", "ablation",
                                                     "robustness", "analysis", "posthoc"])
+    ap.add_argument("--llm-models", nargs="+", default=[], help="OpenAI models for the 'llm' stage")
     args = ap.parse_args()
     env = {"python": platform.python_version(), "torch": torch.__version__, "device": DEVICE,
            "gpu": torch.cuda.get_device_name(0) if DEVICE == "cuda" else None, "platform": platform.platform()}
@@ -654,6 +745,8 @@ def main():
         t = time.time(); stage_analysis(df, data, sel, runs, abl, rob); timings["analysis"] = time.time() - t
     if "posthoc" in args.stages:
         stage_posthoc()
+    if "llm" in args.stages:
+        t = time.time(); stage_llm(df, data, args.llm_models); timings["llm"] = time.time() - t
     prev = json.load(open(MET / "timings.json")) if (MET / "timings.json").exists() else {}
     prev.update(timings)
     jdump(prev, MET / "timings.json")
