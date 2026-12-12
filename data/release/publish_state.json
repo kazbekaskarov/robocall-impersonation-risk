@@ -1,0 +1,12 @@
+{
+  "zenodo": {
+    "id": 25136466,
+    "doi": "10.5281/zenodo.25136466",
+    "bucket": "https://zenodo.org/api/files/8118d624-7bb1-4748-8d28-8e132ebdf5eb",
+    "html": "https://zenodo.org/deposit/25136466",
+    "published": true,
+    "record": "https://zenodo.org/record/25136466"
+  },
+  "hf_repo": "kazbekaskarov/robocall-impersonation-labels",
+  "hf_url": "https://huggingface.co/datasets/kazbekaskarov/robocall-impersonation-labels"
+}

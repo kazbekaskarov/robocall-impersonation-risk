@@ -8,6 +8,7 @@ license: CC-BY-4.0
 authors:
   - family-names: "Askarov"
     given-names: "Kazbek"
+doi: "10.5281/zenodo.25136466"
 repository-code: "https://github.com/kazbekaskarov/robocall-impersonation-risk"
 keywords: [robocall, fraud detection, scam detection, impersonation, FTC]
 references:

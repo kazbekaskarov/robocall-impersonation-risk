@@ -28,6 +28,8 @@ configs:
 
 # Robocall Impersonation Labels
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136466.svg)](https://doi.org/10.5281/zenodo.25136466)
+
 Campaign-derived scam-risk labels for the
 [NCSU Robocall Audio Dataset](https://github.com/wspr-ncsu/robocall-audio-dataset) (Prasad & Reaves, 2023),
 pinned to upstream commit `5aa6f3bfa8563ce8c1c75ebf8a2271e6ff6b4272`.
@@ -141,7 +143,8 @@ Please cite this release and the upstream dataset:
   year      = {2026},
   version   = {1.0.0},
   publisher = {Zenodo},
-  url       = {https://github.com/kazbekaskarov/robocall-impersonation-risk}
+  doi       = {10.5281/zenodo.25136466},
+  url       = {https://doi.org/10.5281/zenodo.25136466}
 }
 
 @techreport{robocallDatasetTechReport,
