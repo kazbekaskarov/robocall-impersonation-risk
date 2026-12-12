@@ -55,6 +55,14 @@ projections, gated-attention pooling from windows/chunks to the recording, a fus
 (concatenation, gated fusion, or cross-modal Transformer; chosen on validation), optional call metadata,
 and an MLP classifier. See [`src/fusion_model.py`](src/fusion_model.py) and Fig. 1.
 
+## LLM baseline
+
+`python run_experiment.py --stages llm --llm-models gpt-4.1-mini-2025-04-14 gpt-4.1-2025-04-14`
+(needs `OPENAI_API_KEY`) scores the same splits zero-shot and with 8 retrieved training examples, using
+first-token log-probabilities. All responses are cached in `results/llm/`, so the stage reruns offline.
+On held-out campaign families the fine-tuned heads rank calls better (AUC 0.88 vs 0.81–0.85 over five
+repeated splits); details and caveats in [`results/REPORT.md`](results/REPORT.md) §F.4 and Fig. 12.
+
 ## Reproduce
 
 Requirements: Python 3.11-3.13, an NVIDIA GPU with >= 2 GB (tested on GTX 1650 4 GB; CPU works but slowly).
