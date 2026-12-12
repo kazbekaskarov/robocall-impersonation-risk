@@ -1,0 +1,18 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Raw dataset (cloned separately, see README)
+data/raw/
+data/robocall-audio-dataset/
+
+# Cached embeddings and large intermediate artifacts
+data/cache/
+*.npy
+*.npz
+
+# Model checkpoints are tracked via Git LFS or released separately
+models/*.pt
+!models/.gitkeep
