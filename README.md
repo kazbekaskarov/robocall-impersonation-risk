@@ -1,5 +1,7 @@
 # robocall-impersonation-risk
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136466.svg)](https://doi.org/10.5281/zenodo.25136466)
+
 **Multimodal impersonation-scam risk classification of robocalls**
 
 Audio + transcript model for the **Robocall Audio Dataset** (NCSU, FTC Project Point of No Entry),
@@ -22,6 +24,16 @@ Class 0 is **not** "legitimate". The rules are in [`src/labels.py`](src/labels.p
 class is an interpretation rather than explicit are flagged `ambiguous` and results are also reported
 without them. The ITG identifier of every recording is recovered by parsing the word/character
 coordinates of the Attachment A tables ([`src/ftc_labels.py`](src/ftc_labels.py)).
+
+## Label release
+
+The labels are published on their own, for use without this code:
+**Robocall Impersonation Labels v1.0.0**, [doi:10.5281/zenodo.25136466](https://doi.org/10.5281/zenodo.25136466),
+mirrored at [huggingface.co/datasets/kazbekaskarov/robocall-impersonation-labels](https://huggingface.co/datasets/kazbekaskarov/robocall-impersonation-labels)
+(CC BY 4.0). It holds one row per upstream file with the ITG identifier, label source, scheme, label,
+ambiguity flag, duplicate links, exclusion reason, leakage group and split, plus the campaign taxonomy,
+the ordered rules and the parsed Attachment A rows. A copy is in [`data/release/`](data/release/);
+`python -m src.release data/raw data/processed data/release/robocall-impersonation-labels` rebuilds it.
 
 ## Leakage control
 
@@ -74,15 +86,20 @@ src/train.py            training loop, imbalance strategies, threshold selection
 src/evaluate.py         metrics, bootstrap / paired-bootstrap CIs
 src/explainability.py   integrated gradients, permutation importance, acoustic correlations
 src/figures.py          figures
+src/llm_baseline.py     zero-shot and retrieval-augmented LLM classifier (OpenAI API)
+src/release.py          builds the stand-alone label release
+src/publish_release.py  publishes the release to Zenodo and the Hugging Face Hub
 run_experiment.py       orchestration of all stages
 data/processed/         recordings.csv (labels, groups, splits), data_report.json
+data/release/           the published label release (doi:10.5281/zenodo.25136466)
 results/metrics/        all CSV / JSON / LaTeX tables
 results/figures/        Fig. 1-11 (PNG 600 dpi + PDF)
 results/predictions/    validation and test predictions per model
-models/                 checkpoints (not tracked by git; regenerate with run_experiment.py)
+models/                 final proposed-model checkpoints, seeds 0-4
 ```
 
 ## Data and licence
 
 Audio, transcripts and FTC letters: Robocall Audio Dataset by S. Prasad and B. Reaves (NCSU TR-2023-1),
-public domain data; please acknowledge the dataset when using this code.
+public domain data; please acknowledge the dataset when using this code. The label release is CC BY 4.0;
+if you use the labels, please cite doi:10.5281/zenodo.25136466 and the upstream dataset.
