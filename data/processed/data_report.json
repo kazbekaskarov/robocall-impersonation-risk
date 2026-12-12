@@ -1,0 +1,116 @@
+{
+  "raw_rows": 1432,
+  "quality": {
+    "rows": 1432,
+    "language_counts": {
+      "en": 1378,
+      "zh": 54
+    },
+    "missing_audio_files": 0,
+    "unreadable_or_empty_audio": 0,
+    "missing_or_empty_transcripts": 0,
+    "duplicate_file_name_rows": 26,
+    "duplicate_audio_md5_rows": 262,
+    "duplicate_exact_transcript_rows": 575,
+    "sample_rates": {
+      "16000": 1373,
+      "8000": 59
+    },
+    "channels": {
+      "1": 1432
+    },
+    "label_source_counts": {
+      "ftc_attachment_a": 1336,
+      "ftc_published_filename": 90,
+      "NaN": 6
+    },
+    "rows_without_campaign": 6,
+    "rows_campaign_unmapped": 0,
+    "rows_with_cross_letter_label_conflict": 1
+  },
+  "filtering": [
+    {
+      "step": "missing/unreadable audio",
+      "removed": 0,
+      "remaining": 1432
+    },
+    {
+      "step": "duplicate metadata row (same file_name)",
+      "removed": 26,
+      "remaining": 1406
+    },
+    {
+      "step": "identical audio content (MD5) - keep first",
+      "removed": 236,
+      "remaining": 1170
+    },
+    {
+      "step": "empty transcript",
+      "removed": 0,
+      "remaining": 1170
+    },
+    {
+      "step": "no verifiable campaign label",
+      "removed": 3,
+      "remaining": 1167
+    },
+    {
+      "step": "conflicting labels across FTC letters",
+      "removed": 1,
+      "remaining": 1166
+    },
+    {
+      "step": "non-English (language filtering; English text encoder)",
+      "removed": 37,
+      "remaining": 1129
+    }
+  ],
+  "grouping": {
+    "text_threshold": 0.8,
+    "n_groups": 66,
+    "largest_groups": [
+      414,
+      281,
+      76,
+      42,
+      38,
+      26,
+      22,
+      18,
+      16,
+      13
+    ],
+    "edge_stats": {
+      "campaign_family": 1016,
+      "near_dup_transcript_merges": 47
+    }
+  },
+  "splits": {
+    "train": {
+      "n": 789,
+      "positives": 711,
+      "groups": 18
+    },
+    "val": {
+      "n": 171,
+      "positives": 99,
+      "groups": 31
+    },
+    "test": {
+      "n": 169,
+      "positives": 97,
+      "groups": 17
+    }
+  },
+  "class_distribution": {
+    "other_illegal_robocall": {
+      "count": 222,
+      "pct": 19.66341895482728
+    },
+    "impersonation_scam": {
+      "count": 907,
+      "pct": 80.33658104517272
+    }
+  },
+  "imbalance_ratio_major_to_minor": 4.085585585585585
+}
