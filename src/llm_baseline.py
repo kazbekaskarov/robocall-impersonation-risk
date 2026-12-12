@@ -84,12 +84,12 @@ class LLMClassifier:
                 t0 = time.time()
                 r = self.client.chat.completions.create(**kw)
                 return {"raw": r.model_dump(), "latency_s": time.time() - t0}
-            except Exception as e:  # rate limits / transient errors
+            except Exception as e:
                 msg = str(e)
-                if verbal is False and ("logprobs" in msg or "temperature" in msg or "max_completion" in msg) \
-                        and "unsupported" in msg.lower():
-                    raise
-                time.sleep(min(60, 2 ** attempt + random.random()))
+                status = getattr(e, "status_code", None)
+                if status is not None and status != 429 and status < 500:
+                    raise  # bad request / no access: retrying cannot help
+                time.sleep(min(60, 2 ** attempt + random.random()))  # rate limit or transient
         raise RuntimeError(f"OpenAI request failed repeatedly: {msg}")
 
     @staticmethod
