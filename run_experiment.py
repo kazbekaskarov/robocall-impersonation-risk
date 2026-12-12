@@ -679,9 +679,8 @@ def stage_llm(df, data, models, k_per_class=4):
                         assert (rp.file_name.to_numpy() == df.iloc[te].file_name.to_numpy()).all()
                         comps[ref] = {k: paired_bootstrap_delta(y[te], rp.prob_scam.to_numpy(), float(rp.threshold.iloc[0]),
                                                                 pp[te], thr, key=k) for k in ("macro_f1", "roc_auc")}
-                    sch = out.assign(pred=(pp[te] >= thr).astype(int)).groupby(["scheme", "label"]).apply(
-                        lambda g: pd.Series({"n": len(g), "accuracy": float((g.pred == g.label).mean())}),
-                        include_groups=False).reset_index()
+                    sch = (out.assign(correct=((pp[te] >= thr).astype(int) == out.label.to_numpy()))
+                              .groupby(["scheme", "label"]).correct.agg(n="size", accuracy="mean").reset_index())
                     full[f"{model} | {mode}"] = {"test": m_val, "test_ci95": ci, "test_at_0.5": m_nat,
                                                  "test_at_0.5_ci95": ci_nat, "val_threshold": thr,
                                                  "paired_bootstrap_reference_minus_llm": comps,
