@@ -230,29 +230,41 @@ def fig_pr(models, out):
 
 
 def fig_ablation(rows, out: Path, ref_name: str, key="macro_f1", key2="roc_auc"):
-    """rows: dicts with name, group, key, key_lo, key_hi, key2..."""
-    fig, axes = plt.subplots(1, 2, figsize=(COL2, 0.26 * len(rows) + 0.8), sharey=True)
-    y = np.arange(len(rows))[::-1]
+    """Dot + 95% CI per variant, grouped; dashed line = full proposed model."""
+    fig, axes = plt.subplots(1, 2, figsize=(COL2, 0.2 * len(rows) + 0.75), sharey=True)
     groups = list(dict.fromkeys(r["group"] for r in rows))
-    for ax, k, lab in ((axes[0], key, "Macro-F1 (test)"), (axes[1], key2, "ROC-AUC (test)")):
+    # y positions with a gap between groups
+    ys, y, prev = [], 0.0, None
+    for r in rows:
+        if prev is not None and r["group"] != prev:
+            y += 0.6
+        ys.append(y); y += 1; prev = r["group"]
+    ys = -np.array(ys)
+    for ax, k, lab in ((axes[0], key, "Macro-F1 (test, threshold from validation)"), (axes[1], key2, "ROC-AUC (test)")):
         ref = next(r[k] for r in rows if r["name"] == ref_name)
+        lo_all = min(r[f"{k}_lo"] for r in rows)
         for i, r in enumerate(rows):
-            c = SLOTS[groups.index(r["group"]) % 8]
-            ax.barh(y[i], r[k], color=c, height=0.62, edgecolor="white", linewidth=0.8,
-                    hatch=["", "////", "....", "xxxx", "\\\\\\\\"][groups.index(r["group"]) % 5])
-            ax.plot([r[f"{k}_lo"], r[f"{k}_hi"]], [y[i], y[i]], color=INK, lw=0.7)
-            ax.text(min(r[f"{k}_hi"] + 0.01, 1.0), y[i], f"{r[k]:.3f} ({r[k] - ref:+.3f})", va="center", fontsize=5.8)
-        ax.axvline(ref, color=INK, lw=0.7, ls="--")
-        ax.set_xlim(0.0, 1.22)
+            gi = groups.index(r["group"])
+            c = SLOTS[gi % 8]
+            is_ref = r["name"] == ref_name
+            ax.plot([r[f"{k}_lo"], r[f"{k}_hi"]], [ys[i]] * 2, color=c, lw=1.4, solid_capstyle="round")
+            ax.plot(r[k], ys[i], MARKERS[gi % 8], color=c, ms=4.5, markeredgecolor="white", markeredgewidth=0.6)
+            ax.text(1.005, ys[i], f"{r[k]:.3f} ({r[k] - ref:+.3f})", transform=ax.get_yaxis_transform(),
+                    va="center", fontsize=5.8, color=INK, fontweight="bold" if is_ref else "normal")
+        ax.axvline(ref, color=INK, lw=0.6, ls="--")
+        ax.set_xlim(max(0.0, lo_all - 0.03), 1.0)
         ax.set_xlabel(lab)
         ax.grid(axis="y", visible=False)
-    axes[0].set_yticks(y, [r["name"] for r in rows], fontsize=6.5)
-    handles = [plt.Rectangle((0, 0), 1, 1, color=SLOTS[i % 8], hatch=["", "////", "....", "xxxx", "\\\\\\\\"][i % 5],
-                             ec="white") for i in range(len(groups))]
-    fig.legend(handles, groups, loc="upper center", ncol=len(groups), bbox_to_anchor=(0.5, 1.02), fontsize=6.5)
-    fig.text(0.99, -0.01, "Dashed line: full proposed model; in parentheses: difference to it; whiskers: 95% bootstrap CI.",
+    axes[0].set_yticks(ys, [r["name"] for r in rows], fontsize=6.3)
+    # group labels on the left margin
+    for g in groups:
+        yy = [ys[i] for i, r in enumerate(rows) if r["group"] == g]
+        axes[0].annotate(g, xy=(0, (max(yy) + min(yy)) / 2), xycoords=("figure fraction", "data"),
+                         xytext=(2, 0), textcoords="offset points", rotation=90, va="center", ha="left",
+                         fontsize=6.5, color=SLOTS[groups.index(g) % 8], fontweight="bold")
+    fig.text(0.99, -0.01, "Dashed line / bold: full proposed model; value (difference to it); bars: 95% bootstrap CI; 5-seed ensembles.",
              ha="right", fontsize=6, color=INK2)
-    fig.tight_layout(rect=(0, 0, 1, 0.95), w_pad=0.8)
+    fig.tight_layout(w_pad=4.5, rect=(0.03, 0, 1, 1))
     save(fig, out, "fig8_ablation")
 
 
