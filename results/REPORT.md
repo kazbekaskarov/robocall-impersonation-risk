@@ -200,6 +200,70 @@ Same models, three split strategies, 3 split seeds each (mean ± SD):
 A random split makes the task look almost solved (AUC ≈ 1.0) even for TF-IDF because near-identical
 scripts appear on both sides. Grouping matters more than the choice of model.
 
+### F.4 LLM baselines: zero-shot and retrieval-augmented (Fig. 12)  [`llm_results.csv/json`, `llm_repeated_splits.csv`, `results/llm/`]
+
+**Setup.** OpenAI `gpt-4.1-mini-2025-04-14` and `gpt-4.1-2025-04-14` (dated snapshots), on transcripts only
+(cleaned, cut to 4,000 characters). The system prompt gives the two class definitions from `src/labels.py`
+and states that every call is illegal. The model answers with one letter (A = impersonation_scam,
+B = other_illegal_robocall); the score is P(A) renormalised over the A/B first-token log-probabilities
+(`temperature=0`, `seed=0`, `top_logprobs=20`). *Zero-shot* uses no examples. *RAG 8-shot* adds 4 + 4
+class-balanced training transcripts (600 characters each), retrieved by cosine similarity of the same
+frozen RoBERTa embeddings; retrieval uses only the training part of each split. The threshold is the
+macro-F1 optimum on validation, exactly as for the fine-tuned heads; metrics at 0.5 are also reported.
+Same main split and same five repeated grouped splits (seeds 1–5) as Sections F and F.2. Every response
+is cached in `results/llm/cache_*.jsonl` (2,629 requests per model, 1.80 M prompt tokens, one completion
+token each; median latency 0.64 s / 0.72 s), so the tables rebuild without API access. No answer failed to
+parse.
+
+Main test split (n = 169, 95 % bootstrap CI):
+
+| Model | ROC-AUC | Macro-F1 (val thr.) | Macro-F1 @ 0.5 | Sens. / Spec. (val thr.) |
+|---|---|---|---|---|
+| gpt-4.1-mini, zero-shot | 0.726 [0.648, 0.799] | 0.546 | 0.698 | 0.856 / 0.278 |
+| gpt-4.1-mini, RAG 8-shot | 0.686 [0.598, 0.764] | 0.610 | 0.579 | 0.897 / 0.347 |
+| gpt-4.1, zero-shot | 0.691 [0.613, 0.766] | 0.526 | 0.497 | 0.948 / 0.194 |
+| gpt-4.1, RAG 8-shot | 0.646 [0.560, 0.729] | 0.578 | 0.609 | 0.948 / 0.264 |
+| *Text-only head (F)* | *0.950* | *0.485* | | |
+| *Proposed multimodal (F)* | *0.966 [0.935, 0.989]* | *0.655* | | *0.990 / 0.347* |
+
+Paired bootstrap on the same test items: ROC-AUC of the proposed model minus LLM is +0.24 to +0.32 and
+of the text-only head minus LLM +0.22 to +0.30 (no resample favoured the LLM in either case). For macro-F1
+at the validation threshold, the proposed model is ahead by +0.05 to +0.13; the text-only head, whose
+threshold failed to transfer (F.1), is behind every LLM variant (−0.04 to −0.13).
+
+Repeated grouped splits (mean ± SD over 5 splits):
+
+| Model | ROC-AUC | Macro-F1 (val thr.) | Macro-F1 @ 0.5 |
+|---|---|---|---|
+| gpt-4.1-mini, zero-shot | 0.814 ± 0.078 | 0.691 ± 0.075 | 0.705 ± 0.045 |
+| gpt-4.1-mini, RAG 8-shot | 0.835 ± 0.069 | 0.735 ± 0.072 | 0.721 ± 0.069 |
+| gpt-4.1, zero-shot | 0.829 ± 0.084 | 0.723 ± 0.077 | 0.775 ± 0.093 |
+| gpt-4.1, RAG 8-shot | 0.847 ± 0.057 | 0.757 ± 0.077 | 0.776 ± 0.077 |
+| *Text-only head* | *0.883 ± 0.053* | *0.791 ± 0.070* | |
+| *Proposed multimodal* | *0.879 ± 0.086* | *0.802 ± 0.081* | |
+
+**Observations.**
+1. On families never seen in training, the fine-tuned text and multimodal heads rank calls better than
+   every LLM variant; the gap is large on the main split (≈ 0.25 AUC) and smaller on average over the
+   repeated splits (≈ 0.03–0.07 AUC). The LLMs beat TF-IDF + LogReg on mean macro-F1 (0.674 ± 0.167) but
+   not on mean AUC (0.864 ± 0.096).
+2. Retrieval helps on average (+0.02 AUC, +0.03–0.04 macro-F1 over five splits) but hurts on the main split.
+   There the training pool is 90 % positive and drawn from other families; nearest neighbours of an
+   unseen campaign are often misleading (e.g. gpt-4.1-mini RAG misses 32 `Utility-30MinDisconnect` calls).
+3. The LLM probabilities are nearly binary: 89–99 % of main-split scores lie outside [0.01, 0.99], and the
+   validation thresholds land at the extremes (≈ 10⁻⁹ or 0.9998). Thresholding therefore adds little, and
+   AUC is limited by ties among saturated scores.
+4. The errors follow the label boundary, as for the fine-tuned models (H): gpt-4.1 calls 26 of the
+   `Discount-DirecTV50` and 9–10 `Utility-SupplyCharges` offers impersonation, and gpt-4.1-mini
+   zero-shot calls 23 `Utility-30MinDisconnect` threats non-impersonation. The ITG convention (a
+   brand-named discount offer is class 0; a utility-disconnection threat is class 1) is learned from
+   labelled data by the heads but is not recoverable from the class definitions alone.
+
+**Caveats.** Only two models from one provider and one prompt were tested; the prompt was written once
+and not tuned on validation or test. The upstream dataset and FTC letters are public, so pretraining
+exposure cannot be ruled out; it would favour the LLMs. The LLMs see transcripts only, while the
+proposed model also uses audio; the text-only head is the like-for-like comparison.
+
 ## G. Ablation study (test, 5-seed ensembles, hyper-parameters of the proposed model)  [`ablation.csv`, Fig. 8]
 
 | Group | Variant | Val AUC | Test macro-F1 (95 % CI) | Test ROC-AUC (95 % CI) | Spec. |
@@ -290,7 +354,7 @@ source) influence scores; they are correlations, not evidence of a causal acoust
 1 architecture · 2 dataset distribution (split balance, scheme categories) · 3 duration distribution ·
 4 model comparison with CIs · 5 confusion matrix · 6 ROC curves · 7 precision–recall curves ·
 8 ablation · 9 Integrated-Gradients n-grams · 10 leakage analysis (error bars: SD over 3 split seeds) ·
-11 acoustic correlations.
+11 acoustic correlations · 12 LLM baselines vs fine-tuned heads (main and repeated splits).
 
 ## K. Tables, predictions and models
 
@@ -329,6 +393,16 @@ threshold-transfer problem, and unweighted CE happened to give the best test mac
 seed variance (SD of test AUC 0.080). Sensitivity is very high (0.99) at the cost of specificity, i.e. the
 operating points err on the side of flagging calls — acceptable for a scam-alert use case, but the false
 alarm rate on offer calls (65 %) is too high for deployment as is.
+
+**Fine-tuned models or an LLM for new fraud campaigns?** On held-out campaign families, small heads on
+frozen encoders, trained on 789 labelled calls, rank calls better than zero-shot and retrieval-augmented
+GPT-4.1 / GPT-4.1-mini (repeated splits: AUC 0.88 vs 0.81–0.85; main split: 0.95–0.97 vs 0.65–0.73).
+Retrieval narrows the gap on average but is unreliable when the nearest training campaigns are
+unrepresentative. The LLMs need no training, but their scores are nearly binary, so the
+operating point is set by the model rather than by a threshold. Their errors sit on the same label
+boundary as the heads' errors: whether a brand-named offer counts as impersonation is a dataset
+convention that labelled examples teach, not a property of the text alone. This is a two-model, one-prompt
+comparison and should be read as a baseline, not a ceiling for LLMs.
 
 **Main limitations.** (1) No legitimate calls; the task separates impersonation from other *illegal*
 robocalls only. (2) Labels are campaign-level ITG identifiers, not per-call annotations, and their
