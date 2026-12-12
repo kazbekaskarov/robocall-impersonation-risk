@@ -16,3 +16,8 @@ data/cache/
 # Model checkpoints are tracked via Git LFS or released separately
 models/*.pt
 !models/.gitkeep
+!models/proposed_seed*.pt
+
+# Run logs
+results/*.log
+results/*.err
