@@ -1,0 +1,36 @@
+{
+  "title": "Robocall Impersonation Labels: campaign-derived scam-risk labels for the NCSU Robocall Audio Dataset",
+  "upload_type": "dataset",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Askarov, Kazbek"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": [
+    "robocall",
+    "fraud detection",
+    "scam detection",
+    "impersonation",
+    "telephony",
+    "FTC",
+    "audio",
+    "speech"
+  ],
+  "description": "<p>Campaign-derived scam-risk labels for the 1406 unique recordings of the NCSU Robocall Audio Dataset (upstream commit 5aa6f3bfa8563ce8c1c75ebf8a2271e6ff6b4272). Each recording is linked to the Industry Traceback Group campaign identifier listed in Attachment A of the FTC Project Point of No Entry letter that cites it. Fixed rules map that identifier to <em>impersonation_scam</em> or <em>other_illegal_robocall</em>; the source has no legitimate calls, and class 0 is not legitimate.</p><p>The release includes 1400 labelled files, a taxonomy of 142 campaign identifiers, the ordered labelling rules, 1352 parsed table rows, and a leakage-controlled grouped 70/15/15 split of the 1129-recording English benchmark (66 groups over identical audio, near-duplicate transcripts and campaign family). Labels and provenance only; audio and transcripts remain upstream.</p>",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/wspr-ncsu/robocall-audio-dataset",
+      "relation": "isDerivedFrom",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/kazbekaskarov/robocall-impersonation-risk",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ],
+  "notes": "Labels describe the ITG campaign identifier, not a manual review of each call."
+}

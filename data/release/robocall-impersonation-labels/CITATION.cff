@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use these labels, please cite this dataset and the upstream NCSU Robocall Audio Dataset."
+type: dataset
+title: "Robocall Impersonation Labels: campaign-derived scam-risk labels for the NCSU Robocall Audio Dataset"
+version: "1.0.0"
+date-released: "2026-12-13"
+license: CC-BY-4.0
+authors:
+  - family-names: "Askarov"
+    given-names: "Kazbek"
+repository-code: "https://github.com/kazbekaskarov/robocall-impersonation-risk"
+keywords: [robocall, fraud detection, scam detection, impersonation, FTC]
+references:
+  - type: report
+    title: "Robocall Audio from the FTC's Project Point of No Entry"
+    authors:
+      - family-names: Prasad
+        given-names: Sathvik
+      - family-names: Reaves
+        given-names: Bradley
+    institution:
+      name: North Carolina State University
+    number: "TR-2023-1"
+    year: 2023
+    url: "https://github.com/wspr-ncsu/robocall-audio-dataset"
