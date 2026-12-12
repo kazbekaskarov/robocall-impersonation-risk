@@ -1,0 +1,13 @@
+scheme,label,n,accuracy
+credit_card_rate_offer,0,9,0.0
+energy_home_offer,0,1,0.0
+travel_offer,0,4,0.0
+discount_offer,0,37,0.24324324324324326
+utility_offer,0,10,0.6
+debt_relief_offer,0,4,0.75
+explicit_impersonation,1,11,0.9090909090909091
+insurance_health_offer,0,1,1.0
+student_loan_relief_offer,0,6,1.0
+order_alert_fraud,1,9,1.0
+tech_support_scam,1,1,1.0
+utility_disconnection_threat,1,76,1.0

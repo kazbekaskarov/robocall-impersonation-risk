@@ -1,0 +1,210 @@
+{
+  "total_metadata_rows": 1432,
+  "unique_file_names": 1406,
+  "english_rows": 1378,
+  "mandarin_chinese_rows": 54,
+  "language_distribution_unique_files": {
+    "en": 1353,
+    "zh": 53
+  },
+  "missing_audio": 0,
+  "unreadable_audio": 0,
+  "missing_transcripts": 0,
+  "duplicate_file_name_rows": 26,
+  "duplicate_audio_md5_rows": 262,
+  "duplicate_exact_transcript_rows": 575,
+  "sample_rates": {
+    "16000": 1373,
+    "8000": 59
+  },
+  "channels": {
+    "1": 1432
+  },
+  "duration_s": {
+    "n": 1406,
+    "min": 4.52975,
+    "max": 573.192,
+    "mean": 25.34485268492176,
+    "median": 21.647375,
+    "std": 20.04072781396846,
+    "p05": 9.33084375,
+    "p95": 47.79871875,
+    "total_hours": 9.898573020833332
+  },
+  "duration_histogram": {
+    "0-5s": 1,
+    "5-10s": 83,
+    "10-20s": 508,
+    "20-30s": 394,
+    "30-60s": 403,
+    "60-120s": 15,
+    "120-300s": 1,
+    "300-infs": 1
+  },
+  "transcript_words": {
+    "min": 1,
+    "max": 1389,
+    "mean": 59.15007112375533,
+    "median": 52.0
+  },
+  "transcript_chars": {
+    "mean": 337.5661450924609,
+    "median": 296.0
+  },
+  "label_pipeline": {
+    "raw_rows": 1432,
+    "quality": {
+      "rows": 1432,
+      "language_counts": {
+        "en": 1378,
+        "zh": 54
+      },
+      "missing_audio_files": 0,
+      "unreadable_or_empty_audio": 0,
+      "missing_or_empty_transcripts": 0,
+      "duplicate_file_name_rows": 26,
+      "duplicate_audio_md5_rows": 262,
+      "duplicate_exact_transcript_rows": 575,
+      "sample_rates": {
+        "16000": 1373,
+        "8000": 59
+      },
+      "channels": {
+        "1": 1432
+      },
+      "label_source_counts": {
+        "ftc_attachment_a": 1336,
+        "ftc_published_filename": 90,
+        "NaN": 6
+      },
+      "rows_without_campaign": 6,
+      "rows_campaign_unmapped": 0,
+      "rows_with_cross_letter_label_conflict": 1
+    },
+    "filtering": [
+      {
+        "step": "missing/unreadable audio",
+        "removed": 0,
+        "remaining": 1432
+      },
+      {
+        "step": "duplicate metadata row (same file_name)",
+        "removed": 26,
+        "remaining": 1406
+      },
+      {
+        "step": "identical audio content (MD5) - keep first",
+        "removed": 236,
+        "remaining": 1170
+      },
+      {
+        "step": "empty transcript",
+        "removed": 0,
+        "remaining": 1170
+      },
+      {
+        "step": "no verifiable campaign label",
+        "removed": 3,
+        "remaining": 1167
+      },
+      {
+        "step": "conflicting labels across FTC letters",
+        "removed": 1,
+        "remaining": 1166
+      },
+      {
+        "step": "non-English (language filtering; English text encoder)",
+        "removed": 37,
+        "remaining": 1129
+      }
+    ],
+    "grouping": {
+      "text_threshold": 0.8,
+      "n_groups": 66,
+      "largest_groups": [
+        414,
+        281,
+        76,
+        42,
+        38,
+        26,
+        22,
+        18,
+        16,
+        13
+      ],
+      "edge_stats": {
+        "campaign_family": 1016,
+        "near_dup_transcript_merges": 47
+      }
+    },
+    "splits": {
+      "train": {
+        "n": 789,
+        "positives": 711,
+        "groups": 18
+      },
+      "val": {
+        "n": 171,
+        "positives": 99,
+        "groups": 31
+      },
+      "test": {
+        "n": 169,
+        "positives": 97,
+        "groups": 17
+      }
+    },
+    "class_distribution": {
+      "other_illegal_robocall": {
+        "count": 222,
+        "pct": 19.66341895482728
+      },
+      "impersonation_scam": {
+        "count": 907,
+        "pct": 80.33658104517272
+      }
+    },
+    "imbalance_ratio_major_to_minor": 4.085585585585585
+  },
+  "analysis_set": {
+    "n": 1129,
+    "duration_s": {
+      "min": 4.52975,
+      "max": 573.192,
+      "mean": 23.925560894596984,
+      "median": 20.387125
+    },
+    "words": {
+      "mean": 59.111603188662535,
+      "median": 51.0
+    },
+    "scheme_counts": {
+      "explicit_impersonation": 315,
+      "brand_impersonation": 267,
+      "legal_threat_impersonation": 121,
+      "government_impersonation": 99,
+      "utility_disconnection_threat": 76,
+      "student_loan_relief_offer": 46,
+      "credit_card_rate_offer": 42,
+      "auto_warranty_offer": 42,
+      "discount_offer": 38,
+      "order_alert_fraud": 22,
+      "utility_offer": 20,
+      "debt_relief_offer": 13,
+      "informational_test_call": 10,
+      "travel_offer": 4,
+      "energy_home_offer": 3,
+      "insurance_health_offer": 3,
+      "delivery_impersonation": 3,
+      "tech_support_scam": 2,
+      "relative_impersonation": 2,
+      "relief_offer": 1
+    },
+    "label_source": {
+      "ftc_attachment_a": 1096,
+      "ftc_published_filename": 33
+    },
+    "ambiguous_label_rows": 54
+  }
+}

@@ -1,0 +1,5 @@
+outcome,duration_s,transcript_words,words_per_s,oov_rate,repeated_trigram_ratio,speech_ratio,snr_proxy_db,spectral_flatness_mean,prob,n
+FN,51.834,150.0,2.894,0.4,0.034,0.991,26.169,0.0,0.0,1
+FP,21.312,48.0,2.305,0.229,0.0,0.885,40.831,0.003,0.362,47
+TN,24.324,50.0,2.263,0.239,0.0,0.887,40.15,0.004,0.001,25
+TP,21.685,57.5,2.684,0.208,0.029,0.818,42.699,0.002,1.0,96

@@ -1,0 +1,22 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+group & name & val\_roc\_auc & macro\_f1 & roc\_auc & pr\_auc & recall\_sensitivity & specificity \\
+\midrule
+Modality & Audio only & 0.745000 & 0.773000 & 0.886000 & 0.914000 & 0.845000 & 0.694000 \\
+Modality & Text only & 0.873000 & 0.485000 & 0.952000 & 0.972000 & 0.990000 & 0.125000 \\
+Modality & Metadata only & 0.480000 & 0.610000 & 0.665000 & 0.733000 & 0.794000 & 0.431000 \\
+Modality & Audio + text & 0.891000 & 0.655000 & 0.966000 & 0.981000 & 0.990000 & 0.347000 \\
+Modality & Audio + text + metadata & 0.862000 & 0.509000 & 0.979000 & 0.988000 & 0.990000 & 0.153000 \\
+Modality & Text + metadata & 0.837000 & 0.532000 & 0.949000 & 0.970000 & 0.990000 & 0.181000 \\
+Fusion & Concat + MLP & 0.830000 & 0.792000 & 0.959000 & 0.974000 & 0.969000 & 0.597000 \\
+Fusion & Gated fusion & 0.821000 & 0.797000 & 0.950000 & 0.964000 & 0.979000 & 0.597000 \\
+Fusion & Cross-modal attention & 0.891000 & 0.655000 & 0.966000 & 0.981000 & 0.990000 & 0.347000 \\
+Architecture & Mean pooling (no attention) & 0.861000 & 0.825000 & 0.977000 & 0.987000 & 0.990000 & 0.639000 \\
+Architecture & Last WavLM layer (no layer mix) & 0.862000 & 0.673000 & 0.972000 & 0.985000 & 0.990000 & 0.375000 \\
+Architecture & Modality dropout 0 & 0.890000 & 0.692000 & 0.955000 & 0.977000 & 0.959000 & 0.431000 \\
+Imbalance & Class-weighted CE & 0.891000 & 0.655000 & 0.966000 & 0.981000 & 0.990000 & 0.347000 \\
+Imbalance & Weighted sampling & 0.870000 & 0.649000 & 0.952000 & 0.976000 & 0.959000 & 0.361000 \\
+Imbalance & Focal loss (g=2) & 0.891000 & 0.607000 & 0.976000 & 0.986000 & 0.990000 & 0.278000 \\
+Imbalance & Unweighted CE & 0.898000 & 0.773000 & 0.969000 & 0.983000 & 0.990000 & 0.542000 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,9 @@
+{
+  "proposed_family": "fusion_xattn",
+  "lr": 0.0003,
+  "hidden": 128,
+  "dropout": 0.4,
+  "n_fusion_layers": 1,
+  "modality_dropout": 0.2,
+  "val_roc_auc_mean": 0.8948980546202768
+}

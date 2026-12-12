@@ -1,0 +1,17 @@
+{
+  "audio": {
+    "model_name": "microsoft/wavlm-base-plus",
+    "window_s": 10.0,
+    "hop_s": 5.0,
+    "max_windows": 24,
+    "min_window_s": 1.0
+  },
+  "text": {
+    "model_name": "roberta-base",
+    "max_len": 512,
+    "stride": 128,
+    "max_chunks": 8
+  },
+  "audio_extraction_s": 679.2970161437988,
+  "text_extraction_s": 91.62061405181885
+}
