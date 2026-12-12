@@ -111,7 +111,7 @@ def build(raw: Path, proc: Path, out: Path, doi: str | None = None) -> dict:
     (out / ".zenodo.json").write_text(json.dumps(_zenodo(stats), indent=2), encoding="utf-8", newline="\n")
     with open(out / "SHA256SUMS", "w", encoding="utf-8", newline="\n") as f:
         for p in sorted(out.iterdir()):
-            if p.is_file() and p.name != "SHA256SUMS":
+            if p.is_file() and p.name != "SHA256SUMS" and not p.name.startswith("."):
                 f.write(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n")
     return stats
 
@@ -342,6 +342,7 @@ def _zenodo(s: dict) -> dict:
         "title": TITLE,
         "upload_type": "dataset",
         "version": VERSION,
+        "publication_date": date.today().isoformat(),
         "creators": [{"name": f"{AUTHOR['family']}, {AUTHOR['given']}"}],
         "license": "cc-by-4.0",
         "access_right": "open",
